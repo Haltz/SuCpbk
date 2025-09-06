@@ -2,11 +2,11 @@
 This is the implementation of SuperCopyback, which is published at DAC 2025. If you are interested, please refer to our paper (to appear).
 
 # Run
-- make clean && make -j 128
-- python3 ./util_scripts/Experiment1.py
-- python3 ./util_scripts/Experiment2.py
-- python3 ./dac_plots/plot_ops.py
-- python3 ./dac_plots/plot_copybcak_threshold.py
+- ```make clean && make -j 128```
+- ```python3 ./util_scripts/Experiment1.py```
+- ```python3 ./util_scripts/Experiment2.py```
+- ```python3 ./dac_plots/plot_ops.py```
+- ```python3 ./dac_plots/plot_copyback_threshold.py```
 
 # Other Notes
 If you find any bugs, please feel free to contact me (huangdong.mu@outlook.com).
