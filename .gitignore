@@ -1,0 +1,11 @@
+MQSim
+build/
+
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+
+devlogs*
+log
+
+valgrind*

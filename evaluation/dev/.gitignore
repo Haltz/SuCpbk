@@ -1,0 +1,4 @@
+*.log
+*scenario*.xml
+
+workload_scenario*.xml

@@ -1,0 +1,22 @@
+<MQSim_IO_Scenarios>
+	<IO_Scenario>
+		<IO_Flow_Parameter_Set_Trace_Based>
+				 <Priority_Class>HIGH</Priority_Class>
+				 <Device_Level_Data_Caching_Mode>TURNED_OFF</Device_Level_Data_Caching_Mode>
+				 <!-- Turn-off cache considering the modern NAND Flash characteristcis. System DRAM acts as the cache/buffer for whole system. But we configure a 16K buffer in the code for each plane to compose superpage write (approximately serveral MBs in total, depending on the total number of planes). These follow the profiling study below. -->
+				 <!-- Li, Nanqinqin, et al. "Fantastic ssd internals and how to learn and use them." Proceedings of the 15th ACM International Conference on Systems and Storage. 2022. -->
+				 <Channel_IDs>0,1,2,3</Channel_IDs>
+				 <Chip_IDs>0,1,2,3,4,5,6,7</Chip_IDs>
+				 <Die_IDs>0</Die_IDs>
+				 <Plane_IDs>0,1,2,3</Plane_IDs>
+				 <Initial_Occupancy_Percentage>100</Initial_Occupancy_Percentage>
+				 <File_Path>/data/haltz/trace-tools/output_traces/output_aliblock_traces/aliblock_129</File_Path>
+				 <Percentage_To_Be_Executed>100</Percentage_To_Be_Executed>
+				 <Relay_Count>1</Relay_Count>
+				 <Time_Unit>NANOSECOND</Time_Unit>
+				 <Warm_Trace>0</Warm_Trace>
+				 <IntensivenessFactor>1000000000</IntensivenessFactor>
+				 <TraceFormat>ALIBLOCK</TraceFormat> 
+		</IO_Flow_Parameter_Set_Trace_Based>
+	</IO_Scenario>
+</MQSim_IO_Scenarios>

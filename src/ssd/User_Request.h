@@ -1,0 +1,44 @@
+#ifndef USER_REQUEST_H
+#define USER_REQUEST_H
+
+#include "../sim/Sim_Defs.h"
+#include "Host_Interface_Defs.h"
+#include "NVM_Transaction.h"
+#include "SSD_Defs.h"
+#include <list>
+#include <string>
+
+namespace SSD_Components {
+enum class UserRequestType { READ, WRITE };
+class NVM_Transaction;
+class User_Request {
+  public:
+    User_Request();
+    ~User_Request(){};
+    IO_Flow_Priority_Class::Priority Priority_class;
+    io_request_id_type ID;
+    LHA_type Start_LBA;
+
+    sim_time_type STAT_InitiationTime;
+    sim_time_type STAT_ResponseTime;
+    std::list<NVM_Transaction *> Transaction_list;
+    unsigned int Sectors_serviced_from_cache;
+
+    unsigned int Size_in_byte;
+    unsigned int SizeInSectors;
+    UserRequestType Type;
+    stream_id_type Stream_id;
+    bool ToBeIgnored;
+    void *IO_command_info; // used to store host I/O command info
+    void *Data;
+    sim_time_type TASAP_timestamp{0};
+    sim_time_type MaxTransactionWaitTime{0};
+    sim_time_type sta_ts{UINT64_MAX};
+    sim_time_type end_ts{0};
+
+  private:
+    static unsigned int lastId;
+};
+} // namespace SSD_Components
+
+#endif // !USER_REQUEST_H
