@@ -114,7 +114,7 @@ class TraceRunner:
         ssd_tree.write(ssd_xml_path)
 
         command = [
-            "/home/huangdong/haltz/MQSim/MQSim",
+            "./MQSim",
             "-i",
             ssd_xml_path,
             "-w",

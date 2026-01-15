@@ -33,7 +33,7 @@ labels = ['Base', 'Regulator']
 # Compared Approaches: FIFO, Read-First, Size-First
 
 # Experiment 1: 
-output_dir = '/home/huangdong/haltz/MQSim/devlogs'
+output_dir = './devlogs'
 
 def list_subdirs(dir_path):
     return [

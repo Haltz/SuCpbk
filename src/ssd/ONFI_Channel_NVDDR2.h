@@ -23,13 +23,13 @@ namespace SSD_Components
 			sim_time_type t_WPST = 6, sim_time_type t_WPSTH = 15);
 
 
-		sim_time_type ReadCommandTime_[MAX_PLANES + 1];//Read command transfer time for different number of planes
+		sim_time_type ReadCommandTime_[MAX_PLANES + 1]{0};//Read command transfer time for different number of planes
 		sim_time_type ReadDataOutSetupTime_, ReadDataOutSetupTime_TwoPlane_, ReadDataOutSetupTime_ThreePlane_, ReadDataOutSetupTime_FourPlane_;
 
-		sim_time_type ProgramCommandTime_[MAX_PLANES + 1];//Program command transfer time for different number of planes
+		sim_time_type ProgramCommandTime_[MAX_PLANES + 1]{0};//Program command transfer time for different number of planes
 		sim_time_type ProgramSuspendCommandTime_;
 
-		sim_time_type EraseCommandTime_[MAX_PLANES + 1];
+		sim_time_type EraseCommandTime_[MAX_PLANES + 1]{0};
 		sim_time_type EraseSuspendCommandTime_;
 
 		sim_time_type ReadCommandTime(unsigned int n) {
