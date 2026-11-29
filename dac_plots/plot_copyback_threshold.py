@@ -5,6 +5,11 @@ from matplotlib import rc
 import xml.etree.ElementTree as ET
 from cycler import cycler
 
+if __package__:
+    from .tail_response import parse_tailresp_from_xml
+else:
+    from tail_response import parse_tailresp_from_xml
+
 custom_palette = ['#002c53', '#ffa510', '#0c84c6', '#f74d4d', '#2455a4', '#41b7ac', '#ffbd66']
 
 plt.rcParams['axes.prop_cycle'] = cycler(color=custom_palette)
@@ -76,26 +81,6 @@ def parse(xml_path, attrs):
         res = res.find(attr)
 
     return res.text
-
-
-def parse_tailresp_from_xml(xml_path):
-    tree = ET.parse(xml_path)
-    root = tree.getroot()
-
-    rlcdf = root.find("Host").find("Host.IO_Flow").find("Latency_CDF").text
-    p90, p95, p99, p999 = 0, 0, 0, 0
-    for lat_perc_pair in rlcdf.split(";")[:-1]:
-        lat_s, perc_s = lat_perc_pair.split(",")
-        lat, perc = float(lat_s) / 1000, float(perc_s)
-        if int(perc * 10000) == 9900:
-            p99 = lat
-        elif int(perc * 10000) == 9990:
-            p999 = lat
-        elif int(perc * 10000) == 9500:
-            p95 = lat
-        elif int(perc * 10000) == 9000:
-            p90 = lat
-    return p90, p95, p99, p999
 
 
 def list_subdirs(dir_path):

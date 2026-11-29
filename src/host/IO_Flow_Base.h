@@ -133,8 +133,7 @@ namespace Host_Components
 		sim_time_type STAT_sum_device_response_time_short_term{0}, STAT_sum_request_delay_short_term{0};
 		sim_time_type STAT_sum_request_max_wait_time{0};
 		unsigned int STAT_serviced_request_count_short_term{0};
-		std::map<uint64_t, uint64_t> latcdf;
-		bool bitmap[1000];
+		std::vector<uint64_t> response_times_ns;
 		uint64_t req_logging_counter{0};
 	};
 }

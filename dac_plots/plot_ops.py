@@ -5,6 +5,11 @@ from matplotlib import rc
 import xml.etree.ElementTree as ET
 from cycler import cycler
 
+if __package__:
+    from .tail_response import parse_tailresp_from_xml
+else:
+    from tail_response import parse_tailresp_from_xml
+
 custom_palette = ['#002c53', '#ffa510', '#0c84c6', '#f74d4d', '#2455a4', '#41b7ac', '#ffbd66']
 
 plt.rcParams['axes.prop_cycle'] = cycler(color=custom_palette)
@@ -18,7 +23,7 @@ def geometric_mean(values: list):
         product *= value
     return product ** (1 / len(values))
 
-def bar_plot(data_list: list, labels, legends, path, ylabel,normalize=True):
+def bar_plot(data_list: list, labels, legends, path, ylabel,normalize=True, autoscale=False):
     # Create a list of indices for the x-axis
     indices = list(range(len(data_list[0]) + 1))
     plt.figure(figsize=(12, 6))
@@ -58,7 +63,10 @@ def bar_plot(data_list: list, labels, legends, path, ylabel,normalize=True):
     )
     plt.legend(ncol=5, loc="upper center", bbox_to_anchor=(0.5, 1.0))
     plt.ylabel(ylabel)
-    plt.ylim(0.5, ymaxlim)
+    if autoscale:
+        plt.ylim(bottom=0)
+    else:
+        plt.ylim(0.5, ymaxlim)
     plt.tight_layout()
     plt.savefig(path, format="pdf")
 
@@ -75,26 +83,6 @@ def parse(xml_path, attrs):
         res = res.find(attr)
 
     return res.text
-
-
-def parse_tailresp_from_xml(xml_path):
-    tree = ET.parse(xml_path)
-    root = tree.getroot()
-
-    rlcdf = root.find("Host").find("Host.IO_Flow").find("Latency_CDF").text
-    p90, p95, p99, p999 = 0, 0, 0, 0
-    for lat_perc_pair in rlcdf.split(";")[:-1]:
-        lat_s, perc_s = lat_perc_pair.split(",")
-        lat, perc = float(lat_s) / 1000, float(perc_s)
-        if int(perc * 10000) == 9900:
-            p99 = lat
-        elif int(perc * 10000) == 9990:
-            p999 = lat
-        elif int(perc * 10000) == 9500:
-            p95 = lat
-        elif int(perc * 10000) == 9000:
-            p90 = lat
-    return p90, p95, p99, p999
 
 
 def list_subdirs(dir_path):
@@ -171,7 +159,8 @@ if __name__ == "__main__":
         traces,
         legends,
         fig_path,
-        "Norm. P99 Latency / (ms)",
+        "P99 response time relative to SG (SG annotations in ms)",
+        autoscale=True,
     )
     print("Figure is saved as {}".format(fig_path))
 

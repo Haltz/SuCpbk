@@ -1,4 +1,5 @@
 #include "IO_Flow_Base.h"
+#include "Host_Response_Times.h"
 #include "../ssd/Host_Interface_Defs.h"
 #include "../sim/Engine.h"
 #include "Device_Parameter_Set.h"
@@ -168,6 +169,7 @@ IO_Flow_Base::IO_Flow_Base(const sim_object_id_type &name, uint16_t flow_id, LHA
 		
 		STAT_serviced_request_count++;
 		STAT_serviced_request_count_short_term++;
+		response_times_ns.push_back(device_response_time);
 		STAT_sum_device_response_time += device_response_time;
 		STAT_sum_device_response_time_short_term += device_response_time;
 		STAT_sum_request_delay += request_delay;
@@ -278,14 +280,10 @@ IO_Flow_Base::IO_Flow_Base(const sim_object_id_type &name, uint16_t flow_id, LHA
 		// 	}
 		// 	device_response_time = cqe->TASAP_timestamp - request->Enqueue_time;
 		// }
+		response_times_ns.push_back(device_response_time);
 		STAT_sum_device_response_time += device_response_time;
 		STAT_sum_device_response_time_short_term += device_response_time;
 
-		// 
-		if (latcdf.find(device_response_time) == latcdf.end()) {
-			latcdf[device_response_time/1000] = 0;
-		}
-		latcdf[device_response_time/1000]++;
 
 		STAT_sum_request_delay += request_delay;
 		STAT_sum_request_delay_short_term += request_delay;
@@ -651,32 +649,7 @@ IO_Flow_Base::IO_Flow_Base(const sim_object_id_type &name, uint16_t flow_id, LHA
 
 	std::string IO_Flow_Base::Get_read_lat_cdf()
 	{
-		if (latcdf.size() == 0) {
-			return "0,0;";
-		}
-
-		// STAT_read_transaction_time: key is latency and value is the count of transactions with that latency
-		// Write the cdf of the latency distribution to a file
-		std::vector<std::pair<uint64_t, double>> cdf;
-		memset(bitmap, 0, sizeof(bitmap));
-		uint64_t tt_count = 0, count = 0;
-		for (auto it : latcdf) {
-			tt_count += it.second;
-		}
-		for (auto it : latcdf) {
-			count += it.second;
-			if (bitmap[(int)((double)count * 100 / tt_count)] || ((double)count * 100 / tt_count) < 50) {
-				continue;
-			}
-			bitmap[(int)((double)count * 100 / tt_count)] = true;
-			cdf.push_back(std::make_pair(it.first, (double)count / tt_count));
-		}
-
-		std::string cdf_string;
-		for (auto it : cdf) {
-			cdf_string += std::to_string(it.first) + "," + std::to_string(it.second) + ";";
-		}
-		return cdf_string;
+		return Sorted_Response_Times(response_times_ns).cdf_us();
 	}
 
 	void IO_Flow_Base::Report_results_in_XML(std::string name_prefix, Utils::XmlWriter& xmlwriter)
@@ -782,9 +755,21 @@ IO_Flow_Base::IO_Flow_Base(const sim_object_id_type &name, uint16_t flow_id, LHA
 		val = std::to_string(STAT_serviced_request_count);
 		xmlwriter.Write_attribute_string(attr, val);
 
+		Sorted_Response_Times distribution(response_times_ns);
 		attr = "Latency_CDF";
-		val = Get_read_lat_cdf();
+		val = distribution.cdf_us();
 		xmlwriter.Write_attribute_string(attr, val);
+
+		if (!response_times_ns.empty()) {
+			const std::pair<const char*, unsigned> percentiles[] = {
+				{"P90", 9000}, {"P95", 9500}, {"P99", 9900}, {"P999", 9990}, {"P9999", 9999}
+			};
+			for (const auto& percentile : percentiles) {
+				attr = std::string("Device_Response_Time_") + percentile.first + "_ns";
+				val = std::to_string(distribution.percentile_ns(percentile.second));
+				xmlwriter.Write_attribute_string(attr, val);
+			}
+		}
 
 		attr = "Simulator.StartTime";
 		val = std::to_string(StartSimulationTimeStamp);

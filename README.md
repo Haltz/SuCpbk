@@ -8,6 +8,16 @@ This is the implementation of SuperCopyback, which is published at DAC 2025. If 
 - ```python3 ./dac_plots/plot_ops.py```
 - ```python3 ./dac_plots/plot_copyback_threshold.py```
 
+## Host request tail latency
+
+The old histogram looked up buckets in nanoseconds but updated them in microseconds, repeatedly clearing counts and distorting the tail. The simulator now records each completed host request once and computes percentiles directly from the sorted response times. We used AI to help diagnose and fix the counting error.
+
+After correction, SuperCopyback (SC) still reduces P99.9 by 27.8%–30.9% relative to conventional garbage collection (SG) on all eight workloads from the paper. The CDF panels show the 99th to 100th percentiles over the first 100 ms. The P99.9 values come from the full replays.
+
+![Tail CDFs for five schemes on eight workloads, with each scheme’s P99 marked below the time axis](docs/tail-latency.png)
+
+[Vector CDF (PDF)](docs/tail-latency.pdf) · [Full-replay percentiles (CSV)](docs/tail_percentiles.csv) · [Brief correction note (PDF, Chinese)](docs/tail-latency-statistics.pdf)
+
 # Other Notes
 If you find any bugs, please feel free to contact me (huangdong.mu@outlook.com).
 
