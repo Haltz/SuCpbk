@@ -1,5 +1,5 @@
 # Introduction
-This is the implementation of SuperCopyback, which is published at DAC 2025. If you are interested, please refer to our paper (to appear).
+This repository implements the method described in our DAC 2025 paper, [SuperCopyback: Revisiting Copyback on Modern High-Performance NAND Flash-based SSDs](https://doi.org/10.1109/DAC63849.2025.11133348).
 
 # Run
 - ```make clean && make -j 128```
