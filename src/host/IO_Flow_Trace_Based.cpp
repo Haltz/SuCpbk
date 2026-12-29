@@ -60,6 +60,7 @@ Host_IO_Request *IO_Flow_Trace_Based::Generate_next_request()
 
 	/* Simulator->Time() is the event registeration time. */
 	request->Arrival_time = Simulator->Time();
+	trace_bandwidth.account(uint64_t(request->LBA_count) * SECTOR_SIZE_IN_BYTE);
 	STAT_generated_request_count++;
 
 	return request;
@@ -171,6 +172,7 @@ void IO_Flow_Trace_Based::Start_simulation()
 	}
 	PRINT_MESSAGE("Investigating input trace file: " << trace_file_path);
 
+	Trace_Bandwidth scan_clock(trace_bandwidth.mbps());
 	sim_time_type last_request_arrival_time = 0;
 	uint64_t wops = 0, wsize = 0, rops = 0, rsize = 0, maxlba = 0, minlba = UINT64_MAX;
 	while (std::getline(trace_file, trace_line))
@@ -184,7 +186,12 @@ void IO_Flow_Trace_Based::Start_simulation()
 		}
 		total_requests_in_file++;
 		sim_time_type prev_time = last_request_arrival_time;
-		last_request_arrival_time = get_timestamp_from_line(current_trace_line) / IntensivenessFactor;
+		if (scan_clock.mbps()) {
+			last_request_arrival_time = scan_clock.time_ns();
+			scan_clock.account(get_size_from_line(current_trace_line) * SECTOR_SIZE_IN_BYTE);
+		} else {
+			last_request_arrival_time = get_timestamp_from_line(current_trace_line) / IntensivenessFactor;
+		}
 		if (last_request_arrival_time < prev_time)
 		{
 			// PRINT_ERROR("Unexpected request arrival time: " << last_request_arrival_time << "\nMQSim expects request arrival times to be monotonically increasing in the input trace!")
@@ -244,8 +251,8 @@ void IO_Flow_Trace_Based::Start_simulation()
 	Utils::Helper_Functions::Tokenize(trace_line, get_delimiter_of_trace(), current_trace_line);
 
 	trace_first_timestamp = get_timestamp_from_line(current_trace_line);
-	Simulator->Register_sim_event(get_timestamp_from_line(current_trace_line) / IntensivenessFactor, this);
-	StartSimulationTimeStamp = get_timestamp_from_line(current_trace_line) / IntensivenessFactor;
+	StartSimulationTimeStamp = trace_bandwidth.mbps() ? 0 : get_timestamp_from_line(current_trace_line) / IntensivenessFactor;
+	Simulator->Register_sim_event(StartSimulationTimeStamp, this);
 }
 
 void IO_Flow_Trace_Based::Validate_simulation_config()
@@ -287,7 +294,9 @@ void IO_Flow_Trace_Based::Execute_simulator_event(MQSimEngine::Sim_Event *)
 			PRINT_MESSAGE("* Replay round " << replay_counter << "of " << total_replay_no << " started  for" << ID())
 		}
 		char *pEnd;
-		Simulator->Register_sim_event(time_offset + get_timestamp_from_line(current_trace_line) / IntensivenessFactor, this);
+		const auto next_time = trace_bandwidth.mbps() ? trace_bandwidth.time_ns()
+			: time_offset + get_timestamp_from_line(current_trace_line) / IntensivenessFactor;
+		Simulator->Register_sim_event(next_time, this);
 	} else {
 		Device_Parameter_Set::SimulationEnd = true;
 	}
@@ -321,6 +330,7 @@ void IO_Flow_Trace_Based::Get_statistics(Utils::Workload_Statistics &stats, LPA_
 
 	std::string trace_line;
 	char *pEnd;
+	Trace_Bandwidth scan_clock(trace_bandwidth.mbps());
 	sim_time_type last_request_arrival_time = 0;
 	sim_time_type sum_inter_arrival = 0;
 	uint64_t sum_request_size = 0;
@@ -335,7 +345,12 @@ void IO_Flow_Trace_Based::Get_statistics(Utils::Workload_Statistics &stats, LPA_
 			break;
 		}
 		sim_time_type prev_time = last_request_arrival_time;
-		last_request_arrival_time = get_timestamp_from_line(line_splitted) / IntensivenessFactor;
+		if (scan_clock.mbps()) {
+			last_request_arrival_time = scan_clock.time_ns();
+			scan_clock.account(get_size_from_line(line_splitted) * SECTOR_SIZE_IN_BYTE);
+		} else {
+			last_request_arrival_time = get_timestamp_from_line(line_splitted) / IntensivenessFactor;
+		}
 		if (last_request_arrival_time < prev_time)
 		{
 			// PRINT_ERROR("Unexpected request arrival time: " << last_request_arrival_time << "\nMQSim expects request arrival times to be monotonic increasing in the input trace!")

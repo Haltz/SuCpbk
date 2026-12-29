@@ -755,6 +755,14 @@ IO_Flow_Base::IO_Flow_Base(const sim_object_id_type &name, uint16_t flow_id, LHA
 		val = std::to_string(STAT_serviced_request_count);
 		xmlwriter.Write_attribute_string(attr, val);
 
+		if (trace_bandwidth.mbps()) {
+			attr = "Trace_Bandwidth_MBps";
+			val = std::to_string(trace_bandwidth.mbps());
+			xmlwriter.Write_attribute_string(attr, val);
+			attr = "Trace_Offered_Duration_ns";
+			val = std::to_string(trace_bandwidth.time_ns());
+			xmlwriter.Write_attribute_string(attr, val);
+		}
 		Sorted_Response_Times distribution(response_times_ns);
 		attr = "Latency_CDF";
 		val = distribution.cdf_us();

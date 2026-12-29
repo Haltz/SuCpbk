@@ -63,7 +63,8 @@ public:
 	IO_Flow_Parameter_Set_Trace_Based() { this->Type = Flow_Type::TRACE; }
 	std::string File_Path;
 	int Percentage_To_Be_Executed;
-	int Relay_Count; 
+	int Relay_Count;
+	uint32_t Trace_Bandwidth_MBps{0};
 	Trace_Time_Unit Time_Unit;
 	
 	void XML_serialize(Utils::XmlWriter& xmlwriter);

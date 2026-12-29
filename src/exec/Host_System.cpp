@@ -71,6 +71,7 @@ Host_System::Host_System(Host_Parameter_Set* parameters, bool preconditioning_re
 					ssd_host_interface->GetType(), this->PCIe_root_complex, this->SATA_hba,
 					parameters->Enable_ResponseTime_Logging, parameters->ResponseTime_Logging_Period_Length, parameters->Input_file_path + ".IO_Flow.No_" + std::to_string(flow_id) + ".log");
 
+				io_flow->trace_bandwidth = Host_Components::Trace_Bandwidth(flow_param->Trace_Bandwidth_MBps);
 				io_flow->WARM_TARCE = ((IO_Flow_Parameter_Set_Trace_Based*)(parameters->IO_Flow_Definitions[flow_id]))->WARM_TRACE;
 				io_flow->IntensivenessFactor = ((IO_Flow_Parameter_Set_Trace_Based*)(parameters->IO_Flow_Definitions[flow_id]))->IntensivenessFactor;
 				this->IO_flows.push_back(io_flow);

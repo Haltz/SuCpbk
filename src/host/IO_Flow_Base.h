@@ -7,6 +7,7 @@
 #include <set>
 #include <list>
 #include <vector>
+#include "Trace_Bandwidth.h"
 #include "../sim/Sim_Defs.h"
 #include "../sim/Sim_Object.h"
 #include "../sim/Sim_Reporter.h"
@@ -79,6 +80,7 @@ namespace Host_Components
 		virtual void Get_statistics(Utils::Workload_Statistics& stats, LPA_type(*Convert_host_logical_address_to_device_address)(LHA_type lha)) = 0;
 		bool WARM_TARCE{false};
 		int IntensivenessFactor{10};
+		Trace_Bandwidth trace_bandwidth;
 		std::string TraceFormat{"MSRC"};
 		uint64_t StartSimulationTimeStamp = 0;
 

@@ -3,6 +3,7 @@
 #include <set>
 #include <cstring>
 #include <algorithm>
+#include <charconv>
 
 //All serialization and deserialization functions should be replaced by a C++ reflection implementation
 void IO_Flow_Parameter_Set::XML_serialize(Utils::XmlWriter& xmlwriter)
@@ -433,6 +434,10 @@ void IO_Flow_Parameter_Set_Trace_Based::XML_serialize(Utils::XmlWriter& xmlwrite
 	val = std::to_string(Percentage_To_Be_Executed);
 	xmlwriter.Write_attribute_string(attr, val);
 
+	attr = "Trace_Bandwidth_MBps";
+	val = std::to_string(Trace_Bandwidth_MBps);
+	xmlwriter.Write_attribute_string(attr, val);
+
 	attr = "Relay_Count";
 	val = std::to_string(Relay_Count);
 	xmlwriter.Write_attribute_string(attr, val);
@@ -460,7 +465,14 @@ void IO_Flow_Parameter_Set_Trace_Based::XML_deserialize(rapidxml::xml_node<> *no
 
 	try {
 		for (auto param = node->first_node(); param; param = param->next_sibling()) {
-			if (strcmp(param->name(), "Relay_Count") == 0) {
+			if (strcmp(param->name(), "Trace_Bandwidth_MBps") == 0) {
+				const std::string value = param->value();
+				const char* end = value.data() + value.size();
+				const auto parsed = std::from_chars(value.data(), end, Trace_Bandwidth_MBps);
+				if (parsed.ec != std::errc() || parsed.ptr != end) {
+					PRINT_ERROR("Trace_Bandwidth_MBps must be an unsigned integer")
+				}
+			} else if (strcmp(param->name(), "Relay_Count") == 0) {
 				std::string val = param->value();
 				Relay_Count = std::stoi(val);
 			} else if (strcmp(param->name(), "Percentage_To_Be_Executed") == 0) {

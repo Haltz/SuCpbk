@@ -10,13 +10,37 @@ This repository implements the method described in our DAC 2025 paper, [SuperCop
 
 ## Host request tail latency
 
-The old histogram looked up buckets in nanoseconds but updated them in microseconds, repeatedly clearing counts and distorting the tail. The simulator now records each completed host request once and computes percentiles directly from the sorted response times. We used AI to help diagnose and fix the counting error.
+We corrected a unit mismatch in the latency histogram and now compute percentiles from sorted device response times. In the [uncapped replays](docs/tail_percentiles.csv), SuperCopyback (SC) reduced P99.9 by 27.8%–30.9% versus conventional garbage collection (SG) on all eight workloads. P99 improved on four and worsened on four, so the original 28.4% average P99 reduction did not hold in those runs.
 
-After correction, SuperCopyback (SC) still reduces P99.9 by 27.8%–30.9% relative to conventional garbage collection (SG) on all eight workloads from the paper. The CDF panels show the 99th to 100th percentiles over the first 100 ms. The P99.9 values come from the full replays.
+### P99 at matched input bandwidth
 
-![Tail CDFs for five schemes on eight workloads, with each scheme’s P99 marked below the time axis](docs/tail-latency.png)
+**SuperCopyback still reduces device tail latency overall at matched input rates.** Across the [eight workloads](docs/sg_matched_rates.csv), P99 fell by **27.12%** and P99.9 by **31.91%** using the geometric mean of the SC/SG ratios.
 
-[Vector CDF (PDF)](docs/tail-latency.pdf) · [Full-replay percentiles (CSV)](docs/tail_percentiles.csv) · [Brief correction note (PDF, Chinese)](docs/tail-latency-statistics.pdf)
+[Fixed-rate write results](docs/fixed_rate_p99.csv) · [Correction note (Chinese)](docs/tail-latency-statistics.pdf) · [Uncapped latency CDFs](docs/tail-latency.pdf)
+
+<details>
+<summary>Replay method and trace sources</summary>
+
+We used AI to help diagnose and fix the counting error. In the CSV files, `P999` denotes P99.9.
+
+For each workload, we rounded uncapped SG throughput down to a multiple of 100 MB/s and applied the same input cap to SG and SC. These matched-rate runs used `REPLAY_STALL = false` and one full replay per configuration. Device latency measures time from submission queue entry to completion. The separate fixed-rate write results use synthetic timestamps and are excluded from the eight-workload average.
+
+We used 50 GiB of 4 KiB random I/O per synthetic workload (seed 2024) and reconstructed five [Alibaba traces](https://github.com/alibaba/block-traces) from the OracleGeneral and LCS encodings distributed by [Juncheng Yang and cacheMon](https://github.com/cacheMon/cache_dataset#alibaba-cloud-ebs-traces) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The simulator’s 4 KiB sector conversion counts 812,440 smaller requests as zero modeled bytes.
+
+![Latency CDFs for five schemes on eight workloads, limited to the first 100 ms](docs/tail-latency.png)
+
+</details>
+
+### Run a matched-rate comparison
+
+Run the following command from the repository root with one trace flow and a new output directory.
+
+```bash
+python3 util_scripts/run_matched_rate.py --sg sg.xml --sc sc.xml \
+    --workload workload.xml --output devlogs/matched-example
+```
+
+The helper calibrates the cap from SG and saves both schemes’ device P99 and P99.9 in milliseconds. To set a cap manually, add `<Trace_Bandwidth_MBps>600</Trace_Bandwidth_MBps>` to the trace flow in the workload XML. Omit it or use zero for uncapped replay.
 
 # Other Notes
 If you find any bugs, please feel free to contact me (huangdong.mu@outlook.com).
